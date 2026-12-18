@@ -17,7 +17,7 @@ what it does, why it is built this way, and where its limits are.
 | | |
 |---|---|
 | **Stack** | Java 21, Spring Boot 4.0.1, Spring Batch, Spring Data JPA (Hibernate + Envers), Spring Security, Oracle, RabbitMQ, Redis, S3 API |
-| **Size** | 7 Maven modules, ~325 production classes (~13k lines), 51 test classes, [test results and coverage](#testing) |
+| **Size** | 7 Maven modules, ~325 production classes (~13k lines), 53 test classes, [test results and coverage](#testing) |
 | **Architecture** | Hexagonal / clean architecture with strict module boundaries (domain has no framework dependencies on infrastructure) |
 | **Operations** | Dockerfile, Docker Compose (Oracle, RabbitMQ, Redis, S3-compatible store), optional Prometheus/Grafana and ELK profiles |
 
@@ -104,18 +104,18 @@ database, without changing a single use case.
 
 ## Testing
 
-The table records a local Java 21 build of [adf69ed](https://github.com/ShinyBlueStar/reporting/commit/adf69ed899c85b154f4bae3e21bd05c60d9aa600) on 18 December 2026.
+The table records a local Java 21 build of [f402450](https://github.com/ShinyBlueStar/reporting/commit/f402450ac017c04b255cf23f1deefeb0e8d37882) on 18 December 2026.
 The build loaded Byte Buddy at JVM startup for Mockito. The badge shows the latest CI status on main.
 
 | Module | Passed | Failures | Errors | Skipped | Line coverage |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | reporting-domain-core | 5 | 0 | 0 | 0 | 26.0% (54/208) |
-| reporting-application-service | 74 | 0 | 0 | 0 | 48.1% (799/1660) |
+| reporting-application-service | 84 | 0 | 0 | 0 | 53.0% (879/1660) |
 | reporting-application | 4 | 0 | 0 | 0 | 27.7% (39/141) |
-| reporting-infrastructure | 56 | 0 | 0 | 0 | 34.8% (734/2107) |
+| reporting-infrastructure | 61 | 0 | 0 | 0 | 39.2% (825/2107) |
 | reporting-messaging | 11 | 0 | 0 | 0 | 69.1% (65/94) |
 | reporting-container | 13 | 0 | 0 | 0 | 84.7% (83/98) |
-| **Total** | 163 | 0 | 0 | 0 | 41.2% (1774/4308) |
+| **Total** | 178 | 0 | 0 | 0 | 45.1% (1945/4308) |
 
 JaCoCo counts lines exercised by each module's own tests. The total divides covered lines by executable lines across the six modules. Tests in other modules may exercise additional paths.
 
@@ -128,14 +128,10 @@ mvn -B -ntp clean org.jacoco:jacoco-maven-plugin:0.8.14:prepare-agent verify org
 python3 .github/summary.py
 ```
 
-### Where to add tests next
+### Test scenarios
 
-- Exercise duplicate codes and names in `ReportDefinitionServiceImpl`. An update should accept its own code and reject another definition's code before saving.
-- Check blank input, mixed-case extensions and unsupported values in `ReportFormat.from`.
-- Simulate a failed export in `ReportBatchStepCompletionListener` and check the recorded execution state.
-
-### Existing test scenarios
-
+- Report definition uniqueness on create and update, including unchanged codes and names
+- Batch export finalization, SHA-256 checksums, missing staged files and storage failures
 - SQL guard (accepted and rejected statements, literals/comments, links, packages)
 - Validation engine and rules, parameter binding, date parsing
 - Report execution orchestration and step tracking
